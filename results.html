@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color:#0c1220;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+    
+        }
+
+        h2 {
+            color: #d32f2f;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .donor-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .donor-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .donor-card h3 {
+            color: #d32f2f;
+        }
+
+        .donor-card p {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Search Results for Blood Donors: </h2>
+    <div class="container">
+        <div id="donorResults" class="donor-list"></div>
+    </div>
+<!----
+    <script>
+        // Function to get query parameters from URL
+        function getQueryParams(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        // Fetch search results based on blood group
+        function fetchDonors() {
+            const bloodGroup = getQueryParams("bloodGroup");
+            if (!bloodGroup) {
+                document.getElementById("donorResults").innerHTML = "<p>No blood group selected.</p>";
+                return;
+            }
+
+            fetch(`http://localhost:5513/searchDonor?bloodGroup=${encodeURIComponent(bloodGroup)}`)
+                .then(response => response.json())
+                .then(data => {
+                    let resultsDiv = document.getElementById("donorResults");
+                    resultsDiv.innerHTML = ""; // Clear previous results
+
+                    if (data.length === 0) {
+                        resultsDiv.innerHTML = "<p>No donors found.</p>";
+                        return;
+                    }
+
+                    data.forEach(donor => {
+                        resultsDiv.innerHTML += `
+                            <div class="donor-card">
+                                <h3>${donor.name}</h3>
+                                <p><strong>Email:</strong> ${donor.email}</p>
+                                <p><strong>Contact:</strong> ${donor.contact}</p>
+                                <p><strong>Blood Group:</strong> ${donor.bloodGroup}</p>
+                            </div>
+                        `;
+                    });
+                })
+                .catch(error => console.error("Error fetching donors:", error));
+        }
+
+        // Load donors on page load
+        fetchDonors();
+    </script>
+-->
+    <script>
+    // Function to get query parameters from URL
+    function getQueryParams(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    // Fetch search results based on blood group
+    function fetchDonors() {
+        const bloodGroup = getQueryParams("bloodGroup");
+        const resultsDiv = document.getElementById("donorResults");
+
+        if (!bloodGroup) {
+            resultsDiv.innerHTML = "<p>No blood group selected.</p>";
+            return;
+        }
+
+        fetch(`http://localhost:5513/searchDonor?bloodGroup=${encodeURIComponent(bloodGroup)}`)
+            .then(response => response.json())
+            .then(data => {
+                resultsDiv.innerHTML = ""; // Clear previous results
+
+                // 🧠 Handle cases where backend returns an object instead of an array
+                let donors = [];
+                if (Array.isArray(data)) {
+                    donors = data;
+                } else if (data && Array.isArray(data.data)) {
+                    donors = data.data;
+                } else {
+                    console.error("Unexpected response:", data);
+                    resultsDiv.innerHTML = "<p>Unable to load donors. Please try again later.</p>";
+                    return;
+                }
+
+                // 🧾 Handle empty results
+                if (donors.length === 0) {
+                    resultsDiv.innerHTML = "<p>No donors found for this blood group.</p>";
+                    return;
+                }
+
+                // 🩸 Display donor cards
+                donors.forEach(donor => {
+                    resultsDiv.innerHTML += `
+                        <div class="donor-card">
+                            <h3>${donor.name}</h3>
+                            <p><strong>Email:</strong> ${donor.email}</p>
+                            <p><strong>Contact:</strong> ${donor.contact}</p>
+                            <p><strong>Blood Group:</strong> ${donor.bloodGroup}</p>
+                        </div>
+                    `;
+                });
+            })
+            .catch(error => {
+                console.error("Error fetching donors:", error);
+                resultsDiv.innerHTML = "<p>Failed to fetch donors. Please check your server connection.</p>";
+            });
+    }
+
+    // Load donors on page load
+    fetchDonors();
+</script>
+
+
+</body>
+</html>
+
+

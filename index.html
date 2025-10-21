@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RedDrop Hub</title>
+  <style>
+    :root{
+      --panel: #ffffff;
+      --text: #0b1b34;
+      --muted: #616b74;
+      --accent: #001f6b;     /* navy */
+      --accent-2: #198754;   /* green */
+      --border: #e3e8ef;
+    }
+
+    /* Reset & base */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: url("bloodimg.jpeg") center/cover fixed no-repeat, #f4f6f8;
+    }
+
+    /* Page container */
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 20px 24px;
+    }
+
+    header.title {
+      text-align: center;
+      margin: 6px 0 14px;
+    }
+    header.title h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.3px;
+    }
+
+    /* 3-column row */
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: start;
+      min-height: calc(100vh - 110px);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.06);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+      max-height: calc(100vh - 160px);
+      overflow: hidden; /* internal scroll only if needed */
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 18px;
+    }
+    .content {
+      overflow: auto;
+      padding-right: 6px;
+    }
+
+    /* Form controls */
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #2d3640;
+    }
+    input, select, button {
+      width: 100%;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid #cfd6de;
+      background: #fff;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #4c7cf3;
+      box-shadow: 0 0 0 3px rgba(76,124,243,0.2);
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .spacer { height: 10px; }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 14px;
+      border: none;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.05s ease;
+      margin-top: 12px;
+    }
+    .btn:hover { background: #00308f; }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary { background: var(--accent-2); }
+    .btn.secondary:hover { background: #157347; }
+
+    /* Result cards */
+    .result-card {
+      background: #f5f7fb;
+      border: 1px solid #e2e7f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 8px 0;
+    }
+    .result-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 15px;
+    }
+    .result-card p { margin: 0; font-size: 13px; }
+
+    /* Responsive: stack for small screens */
+    @media (max-width: 1100px) {
+      .row { grid-template-columns: 1fr; min-height: auto; }
+      .card { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="title">
+      <h1>RedDrop Hub</h1>
+    </header>
+
+    <!-- Only the 3 panels below -->
+    <div class="row">
+      <!-- Donor Registration -->
+      <section class="card">
+        <h2>Donor Registration</h2>
+        <div class="content">
+          <form id="donorForm" autocomplete="off">
+            <label for="name">Name</label>
+            <input id="name" type="text" required placeholder="Your full name"/>
+
+            <label for="email">Email</label>
+            <input id="email" type="email" required placeholder="you@example.com"/>
+
+            <label for="contact">Contact</label>
+            <input id="contact" type="text" required placeholder="Mobile number"/>
+
+            <label for="bloodGroup">Blood Group</label>
+            <select id="bloodGroup" required>
+              <option value="" disabled selected>Select blood group</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>O+</option><option>O-</option>
+              <option>AB+</option><option>AB-</option>
+            </select>
+
+            <button type="submit" class="btn">Register</button>
+            <div class="spacer"></div>
+            <p class="muted">We keep your details private and only use them for matching.</p>
+          </form>
+        </div>
+      </section>
+
+      <!-- Search Donors -->
+      <section class="card">
+        <h2>Search Donors by Blood Group</h2>
+        <div class="content">
+          <label for="searchBloodGroup">Blood Group</label>
+          <input id="searchBloodGroup" type="text" placeholder="e.g., A+, O-"/>
+          <button id="btnSearchDonor" class="btn">Search</button>
+
+          <div class="spacer"></div>
+          <p class="muted">This opens a results page showing matched donors.</p>
+        </div>
+      </section>
+
+      <!-- Search in Hospital -->
+      <section class="card">
+        <h2>Check Blood Availability (Hospitals)</h2>
+        <div class="content">
+          <label for="cityInput">City</label>
+          <input id="cityInput" type="text" placeholder="Enter city name"/>
+          <button id="btnSearchHospital" class="btn secondary">Search in Hospital</button>
+
+          <div id="result" class="spacer"></div>
+          <div id="resultList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // --- Search donors: redirect with query param ---
+    function redirectToResults() {
+      const bloodGroup = document.getElementById("searchBloodGroup").value.trim();
+      if (!bloodGroup) {
+        alert("Please enter a blood group.");
+        return;
+      }
+      window.location.href = `results.html?bloodGroup=${encodeURIComponent(bloodGroup)}`;
+    }
+    document.getElementById("btnSearchDonor").addEventListener("click", redirectToResults);
+
+    // --- Donor registration: POST /register ---
+    document.getElementById("donorForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const donorData = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        contact: document.getElementById("contact").value.trim(),
+        bloodGroup: document.getElementById("bloodGroup").value,
+      };
+
+      if (!donorData.name || !donorData.email || !donorData.contact || !donorData.bloodGroup) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      try {
+        const btn = e.target.querySelector("button[type='submit']");
+        btn.disabled = true;
+
+        const resp = await fetch("http://localhost:5513/registerDonor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(donorData),
+        });
+
+        const result = await resp.json();
+        if (resp.ok) {
+          alert("Registration Successful! 🎉");
+          e.target.reset();
+        } else {
+          alert(result.error || "Failed to register.");
+        }
+      } catch (err) {
+        console.error("Error:", err);
+        alert("An error occurred while registering.");
+      } finally {
+        e.target.querySelector("button[type='submit']").disabled = false;
+      }
+    });
+
+    // --- Hospital search: GET /searchHospital?city=... ---
+    async function searchHospital() {
+      const city = document.getElementById("cityInput").value.trim();
+      if (!city) {
+        alert("Please enter a city name.");
+        return;
+      }
+
+      const resultText = document.getElementById("result");
+      const resultList = document.getElementById("resultList");
+      resultText.textContent = "";
+      resultList.innerHTML = "";
+
+      try {
+        const resp = await fetch(`http://localhost:5513/searchHospital?city=${encodeURIComponent(city)}`);
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          resultText.textContent = data.message || "Failed to fetch hospitals.";
+          return;
+        }
+
+        if (data.message) {
+          resultText.textContent = data.message;
+          return;
+        }
+
+        data.forEach(h => {
+          const card = document.createElement("div");
+          card.className = "result-card";
+          card.innerHTML = `
+            <h3>${h.hospital}</h3>
+            <p><strong>Blood Groups Available:</strong> ${
+              Array.isArray(h.bloodGroups) ? h.bloodGroups.join(", ") : h.bloodGroups
+            }</p>
+          `;
+          resultList.appendChild(card);
+        });
+      } catch (err) {
+        console.error("Error:", err);
+        resultText.textContent = "An error occurred while searching.";
+      }
+    }
+    document.getElementById("btnSearchHospital").addEventListener("click", searchHospital);
+  </script>
+</body>
+</html>
