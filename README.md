@@ -76,7 +76,7 @@ BloodBride/
 │
 └── assets/             # Static assets (images, styles)
 
-**✨ Future Enhancements **
+##✨ Future Enhancements 
 Security: Implement JWT Authentication.
 Real-time: Track Hospital Blood Inventory in real-time.
 Alerts: Set up Email/SMS alerts for donor matching.
